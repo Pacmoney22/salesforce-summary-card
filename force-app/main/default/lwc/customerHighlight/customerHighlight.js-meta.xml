@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage,lightning__AppPage,lightning__HomePage">
+
+            <!-- Saved Configuration -->
+            <property name="configName" type="String" label="Saved Configuration"
+                datasource="apex://HighlightConfigPicklist"
+                description="Select a saved config to load all settings. Overrides individual properties below." />
+
+            <!-- Card Header -->
+            <property name="cardTitle" type="String" label="Card Title (optional)"
+                description="If set, shows a small header bar with an icon above the profile." />
+            <property name="iconName" type="String" label="Header Icon" default="standard:contact"
+                datasource="apex://IconPicklist"
+                description="SLDS icon for the card header." />
+
+            <!-- Record Context -->
+            <property name="recordId" type="String" label="Record ID"
+                description="Automatically provided on Record Pages." />
+            <property name="objectApiName" type="String" label="Object" default="Contact"
+                datasource="apex://ObjectPicklist"
+                description="The Salesforce object this card displays." />
+
+            <!-- Profile Header Fields -->
+            <property name="nameField" type="String" label="Name Field" default="Name"
+                description="API name of the field shown as the large heading, e.g. Name." />
+            <property name="cityField" type="String" label="City Field"
+                description="API name for city, e.g. MailingCity (Contact), BillingCity (Account), City (Lead)." />
+            <property name="stateField" type="String" label="State Field"
+                description="API name for state, e.g. MailingState (Contact), BillingState (Account), State (Lead)." />
+            <property name="photoField" type="String" label="Photo Field" default="PhotoUrl"
+                description="API name of a URL field for the avatar image." />
+
+            <!-- Theme -->
+            <property name="gradientStartColor" type="String" label="Gradient Start Color" default="#0d47a1"
+                description="Top-left gradient color." />
+            <property name="gradientEndColor" type="String" label="Gradient End Color" default="#1565c0"
+                description="Bottom-right gradient color." />
+
+            <!-- Configurable Fields -->
+            <property name="fieldList" type="String" label="Fields Configuration"
+                description="CSV: Email|utility:email, Phone|utility:phone --- LoyaltyTier|utility:cart. Pipe separates Field|Icon|Label. Use --- between groups. Also accepts JSON array." />
+
+            <!-- Progress -->
+            <property name="progressField" type="String" label="Progress Field (API Name)"
+                description="A Number or Percent field API name to drive the progress indicator." />
+            <property name="progressLabel" type="String" label="Progress Label"
+                description="Display label, e.g. Product Engagement, Propensity to Purchase." />
+            <property name="progressDisplayType" type="String" label="Progress Display Type" default="bar"
+                datasource="bar,ring"
+                description="bar = horizontal progress bar, ring = circular donut chart." />
+
+            <!-- Related List -->
+            <property name="relatedListId" type="String" label="Related List API Name"
+                description="Relationship API name, e.g. Opportunities, Cases, Contacts." />
+            <property name="relatedObjectApiName" type="String" label="Related Object API Name"
+                description="API name of the child object, e.g. Opportunity, Case. Required to qualify field names." />
+            <property name="relatedListTitle" type="String" label="Related List Label" default="Recent Items"
+                description="Label shown next to each related record value." />
+            <property name="relatedFields" type="String" label="Related Record Fields"
+                description="Comma-separated field API names from the related object, e.g. Name, Amount, StageName." />
+            <property name="relatedListCount" type="Integer" label="Related Records to Show" default="3" />
+
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

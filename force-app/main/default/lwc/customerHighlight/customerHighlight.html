@@ -1,0 +1,165 @@
+<template>
+    <div class="card-container" style={containerStyle}>
+
+        <!-- Optional Card Title Header -->
+        <template if:true={cardTitle}>
+            <div class="card-header">
+                <lightning-icon icon-name={iconName} size="small" variant="inverse"
+                    alternative-text={cardTitle}></lightning-icon>
+                <h2 class="card-header-title">{cardTitle}</h2>
+            </div>
+        </template>
+
+        <!-- Loading State -->
+        <template if:true={isLoading}>
+            <div class="loading-section">
+                <lightning-spinner alternative-text="Loading" variant="inverse"
+                    size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Error State -->
+        <template if:true={error}>
+            <div class="error-section" role="alert" aria-live="assertive">
+                <lightning-icon icon-name="utility:warning" size="small"
+                    variant="inverse" alternative-text="Error"></lightning-icon>
+                <p>{error}</p>
+            </div>
+        </template>
+
+        <!-- Main Content -->
+        <template if:false={isLoading}>
+
+            <!-- Profile Header: Avatar + Name + Location -->
+            <div class="profile-header">
+                <div class="avatar-wrapper">
+                    <template if:true={hasPhoto}>
+                        <img src={customerPhoto} alt={customerName} class="avatar-img" />
+                    </template>
+                    <template if:false={hasPhoto}>
+                        <div class="avatar-initials">{initials}</div>
+                    </template>
+                </div>
+                <div class="name-section">
+                    <h1 class="customer-name">{customerName}</h1>
+                    <template if:true={locationInfo}>
+                        <p class="customer-location">{locationInfo}</p>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Configurable Field Groups -->
+            <template for:each={displayFieldGroups} for:item="group">
+                <div key={group.key} class="field-group">
+                    <template if:true={group.showDivider}>
+                        <div class="group-divider"></div>
+                    </template>
+                    <template for:each={group.fields} for:item="field">
+                        <div key={field.key} class="field-row-wrap">
+                            <div class="field-row">
+                                <div class="field-icon-wrapper">
+                                    <template if:true={field.hasIcon}>
+                                        <lightning-icon icon-name={field.iconName}
+                                            size="xx-small" variant="inverse"></lightning-icon>
+                                    </template>
+                                </div>
+                                <div class="field-text">
+                                    <span class="field-label">{field.label}</span>
+                                    <span class="field-value">{field.value}</span>
+                                </div>
+                            </div>
+                            <!-- Inline bar chart for numeric fields -->
+                            <template if:true={field.showBarChart}>
+                                <div class="inline-bar-track">
+                                    <div class="inline-bar-fill" style={field.chartBarStyle}></div>
+                                </div>
+                            </template>
+                            <!-- Inline ring chart for numeric fields -->
+                            <template if:true={field.showRingChart}>
+                                <div class="inline-ring-container">
+                                    <svg viewBox="0 0 36 36" class="inline-ring-svg" aria-hidden="true">
+                                        <circle class="ring-bg" cx="18" cy="18" r="15.9155"
+                                            fill="none" stroke-width="3"></circle>
+                                        <circle class="ring-fill" cx="18" cy="18" r="15.9155"
+                                            fill="none" stroke-width="3"
+                                            stroke-dasharray={field.chartRingDasharray}
+                                            stroke-dashoffset="25"
+                                            stroke-linecap="round"></circle>
+                                    </svg>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Related Records -->
+            <template if:true={hasRelatedRecords}>
+                <div class="group-divider"></div>
+                <div class="field-group">
+                    <template for:each={processedRelatedRecords} for:item="item">
+                        <div key={item.id} class="field-row">
+                            <div class="field-icon-wrapper">
+                                <lightning-icon icon-name="utility:record" size="xx-small"
+                                    variant="inverse"></lightning-icon>
+                            </div>
+                            <div class="field-text">
+                                <span class="field-label">{item.displayLabel}</span>
+                                <button type="button" data-id={item.id}
+                                    onclick={handleNavigate}
+                                    class="field-link">{item.displayValue}</button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Progress Bar -->
+            <template if:true={showProgressBar}>
+                <div class="progress-section">
+                    <div class="field-row">
+                        <div class="field-icon-wrapper">
+                            <lightning-icon icon-name="utility:trending" size="xx-small"
+                                variant="inverse"></lightning-icon>
+                        </div>
+                        <div class="field-text">
+                            <span class="field-label">{progressLabel}</span>
+                            <span class="field-value">{progressValue}</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" style={progressBarStyle}></div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Progress Ring (Donut) -->
+            <template if:true={showProgressRing}>
+                <div class="progress-ring-section">
+                    <div class="field-row">
+                        <div class="field-icon-wrapper">
+                            <lightning-icon icon-name="utility:trending" size="xx-small"
+                                variant="inverse"></lightning-icon>
+                        </div>
+                        <div class="field-text">
+                            <span class="field-label">{progressLabel}</span>
+                        </div>
+                    </div>
+                    <div class="ring-container">
+                        <svg viewBox="0 0 36 36" class="ring-svg" aria-hidden="true">
+                            <circle class="ring-bg" cx="18" cy="18" r="15.9155"
+                                fill="none" stroke-width="2.5"></circle>
+                            <circle class="ring-fill" cx="18" cy="18" r="15.9155"
+                                fill="none" stroke-width="2.5"
+                                stroke-dasharray={ringDasharray}
+                                stroke-dashoffset="25"
+                                stroke-linecap="round"></circle>
+                        </svg>
+                        <span class="ring-text">{progressValue}%</span>
+                    </div>
+                </div>
+            </template>
+
+        </template>
+    </div>
+</template>

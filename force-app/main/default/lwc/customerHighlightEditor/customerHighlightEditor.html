@@ -1,0 +1,250 @@
+<template>
+    <lightning-card title="Highlight Card Builder" icon-name="utility:palette">
+
+        <!-- Config Management Bar -->
+        <div class="config-bar" slot="actions">
+            <lightning-button label={saveButtonLabel} icon-name="utility:save"
+                variant="brand" onclick={handleSave}
+                disabled={isSaveDisabled}></lightning-button>
+            <lightning-button label="New" icon-name="utility:add"
+                variant="neutral" onclick={handleNew}></lightning-button>
+            <lightning-button label={deleteButtonLabel} icon-name="utility:delete"
+                variant="destructive-text" onclick={handleDelete}
+                disabled={isDeleteDisabled}></lightning-button>
+        </div>
+
+        <div class="card-body">
+            <!-- Config Name Row -->
+            <div class="config-section">
+                <div class="config-row">
+                    <lightning-combobox label="Load Saved Config" value={selectedConfigName}
+                        options={savedConfigOptions} onchange={handleConfigSelect}
+                        class="config-dropdown"></lightning-combobox>
+                    <lightning-input label="Config Name" value={configName}
+                        placeholder="Enter a name to save as..."
+                        onchange={handleConfigName} class="config-name"
+                        required></lightning-input>
+                </div>
+            </div>
+
+            <!-- Two-Column Layout -->
+            <div class="editor-layout">
+
+                <!-- Left: Editor Form -->
+                <div class="editor-form">
+
+                    <!-- General -->
+                    <div class="editor-section">
+                        <h3 class="section-title">General</h3>
+
+                        <lightning-input label="Card Title" value={cardTitleValue}
+                            placeholder="e.g. Customer 360" onchange={handleCardTitle}></lightning-input>
+
+                        <lightning-combobox label="Header Icon" value={iconNameValue}
+                            options={iconOptions} onchange={handleIcon}></lightning-combobox>
+
+                        <lightning-combobox label="Object" value={objectApiNameValue}
+                            options={objectOptions} placeholder="Select an object..."
+                            onchange={handleObject}></lightning-combobox>
+                    </div>
+
+                    <!-- Header Fields -->
+                    <div class="editor-section">
+                        <h3 class="section-title">Header Fields</h3>
+                        <p class="section-hint">Choose which fields display in the profile header area.</p>
+
+                        <lightning-combobox label="Name Field" value={nameFieldValue}
+                            options={fieldOptions} onchange={handleNameField}></lightning-combobox>
+
+                        <lightning-combobox label="City Field" value={cityFieldValue}
+                            options={fieldOptions} onchange={handleCityField}></lightning-combobox>
+
+                        <lightning-combobox label="State Field" value={stateFieldValue}
+                            options={fieldOptions} onchange={handleStateField}></lightning-combobox>
+
+                        <lightning-combobox label="Photo URL Field" value={photoFieldValue}
+                            options={fieldOptions} onchange={handlePhotoField}></lightning-combobox>
+                    </div>
+
+                    <!-- Theme -->
+                    <div class="editor-section">
+                        <h3 class="section-title">Theme</h3>
+
+                        <div class="color-row">
+                            <label class="color-label" for="start-color">Start Color</label>
+                            <div class="color-control">
+                                <input type="color" id="start-color" value={gradientStartValue}
+                                    class="color-swatch" onchange={handleStartColor} />
+                                <span class="color-hex">{gradientStartValue}</span>
+                            </div>
+                        </div>
+
+                        <div class="color-row">
+                            <label class="color-label" for="end-color">End Color</label>
+                            <div class="color-control">
+                                <input type="color" id="end-color" value={gradientEndValue}
+                                    class="color-swatch" onchange={handleEndColor} />
+                                <span class="color-hex">{gradientEndValue}</span>
+                            </div>
+                        </div>
+
+                        <div class="gradient-preview" style={gradientPreviewStyle}></div>
+                    </div>
+
+                    <!-- Display Fields -->
+                    <div class="editor-section">
+                        <h3 class="section-title">Display Fields</h3>
+                        <p class="section-hint">Add field rows. Use Group numbers to create visual sections separated by dividers.</p>
+
+                        <template if:true={hasFieldRows}>
+                            <template for:each={fieldRowsWithMeta} for:item="row">
+                                <div key={row.id} class="field-card">
+                                    <div class="field-card-header">
+                                        <span class="field-card-num">#{row.id}</span>
+                                        <lightning-button-icon icon-name="utility:delete"
+                                            variant="bare" size="small" alternative-text="Remove"
+                                            data-id={row.id}
+                                            onclick={handleRemoveField}></lightning-button-icon>
+                                    </div>
+
+                                    <lightning-combobox label="Field" value={row.apiName}
+                                        options={fieldOptions} data-id={row.id}
+                                        onchange={handleFieldRowApiName}></lightning-combobox>
+
+                                    <lightning-combobox label="Icon" value={row.iconName}
+                                        options={iconOptions} data-id={row.id}
+                                        onchange={handleFieldRowIcon}></lightning-combobox>
+
+                                    <lightning-input label="Label Override" value={row.label}
+                                        placeholder="Auto from metadata" data-id={row.id}
+                                        onchange={handleFieldRowLabel}></lightning-input>
+
+                                    <lightning-input label="Group" type="number" value={row.group}
+                                        min="1" max="10" data-id={row.id}
+                                        onchange={handleFieldRowGroup}></lightning-input>
+
+                                    <template if:true={row.isNumeric}>
+                                        <lightning-combobox label="Chart Type" value={row.chartType}
+                                            options={chartTypeOptions} data-id={row.id}
+                                            onchange={handleFieldRowChart}></lightning-combobox>
+                                    </template>
+                                </div>
+                            </template>
+                        </template>
+
+                        <lightning-button label="Add Field" icon-name="utility:add"
+                            variant="neutral" class="add-btn"
+                            onclick={handleAddField}></lightning-button>
+                    </div>
+
+                    <!-- Progress Indicator -->
+                    <div class="editor-section">
+                        <h3 class="section-title">Progress Indicator</h3>
+                        <p class="section-hint">Optional. Shows a bar or ring at the card bottom.</p>
+
+                        <lightning-combobox label="Progress Field" value={progressFieldValue}
+                            options={numericFieldOptions}
+                            onchange={handleProgressField}></lightning-combobox>
+
+                        <lightning-input label="Progress Label" value={progressLabelValue}
+                            placeholder="e.g. Product Engagement"
+                            onchange={handleProgressLabel}></lightning-input>
+
+                        <lightning-combobox label="Display Type" value={progressTypeValue}
+                            options={progressTypeOptions}
+                            onchange={handleProgressType}></lightning-combobox>
+                    </div>
+
+                    <!-- Related List -->
+                    <div class="editor-section">
+                        <h3 class="section-title">Related List</h3>
+                        <p class="section-hint">Optional. Show records from a child relationship.</p>
+
+                        <lightning-combobox label="Relationship" value={relatedListIdValue}
+                            options={relatedListOptions}
+                            onchange={handleRelatedList}></lightning-combobox>
+
+                        <template if:true={showRelatedConfig}>
+                            <div class="related-obj-badge">
+                                <span class="badge-label">Related Object:</span>
+                                <span class="badge-value">{relatedObjValue}</span>
+                            </div>
+
+                            <lightning-input label="Title" value={relatedTitleValue}
+                                onchange={handleRelatedTitle}></lightning-input>
+
+                            <lightning-input label="Records to Show" type="number"
+                                value={relatedCountValue} min="1" max="20"
+                                onchange={handleRelatedCount}></lightning-input>
+
+                            <h4 class="subsection-title">Related Fields</h4>
+
+                            <template if:true={hasRelatedFieldRows}>
+                                <template for:each={relatedFieldRows} for:item="rRow">
+                                    <div key={rRow.id} class="rel-field-row">
+                                        <lightning-combobox label="Field" value={rRow.apiName}
+                                            options={relatedFieldOptions} data-id={rRow.id}
+                                            onchange={handleRelatedFieldApiName}></lightning-combobox>
+
+                                        <lightning-button-icon icon-name="utility:delete"
+                                            variant="bare" size="small" alternative-text="Remove"
+                                            data-id={rRow.id}
+                                            onclick={handleRemoveRelatedField}></lightning-button-icon>
+                                    </div>
+                                </template>
+                            </template>
+
+                            <lightning-button label="Add Related Field" icon-name="utility:add"
+                                variant="neutral" class="add-btn"
+                                onclick={handleAddRelatedField}></lightning-button>
+                        </template>
+                    </div>
+
+                </div>
+
+                <!-- Right: Live Preview -->
+                <div class="preview-panel">
+                    <h3 class="section-title">Live Preview</h3>
+                    <lightning-input label="Preview Record ID" value={previewRecordId}
+                        placeholder="Paste a record ID to preview"
+                        onchange={handlePreviewRecordId}></lightning-input>
+
+                    <template if:true={showPreview}>
+                        <div class="preview-frame">
+                            <c-customer-highlight
+                                card-title={cardTitleValue}
+                                icon-name={iconNameValue}
+                                object-api-name={objectApiNameValue}
+                                name-field={nameFieldValue}
+                                city-field={cityFieldValue}
+                                state-field={stateFieldValue}
+                                photo-field={photoFieldValue}
+                                gradient-start-color={gradientStartValue}
+                                gradient-end-color={gradientEndValue}
+                                field-list={serializedFieldList}
+                                progress-field={progressFieldValue}
+                                progress-label={progressLabelValue}
+                                progress-display-type={progressTypeValue}
+                                related-list-id={relatedListIdValue}
+                                related-object-api-name={relatedObjValue}
+                                related-list-title={relatedTitleValue}
+                                related-list-count={relatedCountValue}
+                                related-fields={serializedRelatedFields}
+                                record-id={previewRecordId}>
+                            </c-customer-highlight>
+                        </div>
+                    </template>
+                    <template if:false={showPreview}>
+                        <div class="preview-placeholder">
+                            <lightning-icon icon-name="utility:preview" size="large"
+                                alternative-text="Preview"></lightning-icon>
+                            <p>Enter a Record ID above to see a live preview of the card with your current settings.</p>
+                        </div>
+                    </template>
+                </div>
+
+            </div>
+        </div>
+
+    </lightning-card>
+</template>
