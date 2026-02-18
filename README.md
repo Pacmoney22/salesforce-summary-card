@@ -13,6 +13,9 @@ Includes a standalone visual configuration builder with live preview, saved conf
 | `customerHighlight` | The display card. Place on any Record, App, or Home page. |
 | `customerHighlightEditor` | Standalone config builder with interactive dropdowns, color pickers, field tables, and live preview. Place on any App or Home page. |
 
+<img width="1792" height="1057" alt="image" src="https://github.com/user-attachments/assets/762eaa59-8996-490b-b96a-6a544c3d6092" />
+
+
 ### Apex Classes
 
 | Class | Description |
